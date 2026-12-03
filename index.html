@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Davet Countdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful-formal, a friend's joke dressed as a proper invitation
+   IDEA: an engraved dinner invitation card with a ticking clock on it
+   PICTURE: a set table, plate, cutlery and one flickering candle, above giant digits
+   COLOUR and TYPE: wine ground, warm ivory ink, saffron accent; DM Serif Display + DM Sans
+   LAYOUT: one centred card, picture, countdown, details */
+:root{color-scheme:light dark;--bg:light-dark(#6e1426,#2a0710);--card:light-dark(#fbf3ea,#3b0d18);--ink:light-dark(#2a0a12,#fbeee6);--soft:light-dark(#7a5a60,#d9b9b9);--acc:#e8a317;--line:light-dark(#e6d3c4,#5a1f2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle at 50% 0,rgba(255,200,120,.18),transparent 60%);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;display:grid;place-items:center;padding:max(4vw,14px)}
+h1,.num{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.card{width:min(760px,100%);background:var(--card);border-radius:22px;padding:clamp(22px,5vw,52px);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35);outline:1px solid var(--acc);outline-offset:-12px}
+.kick{color:var(--soft);font-size:15px;margin:0}
+h1{font-size:clamp(36px,7vw,52px);line-height:1.05;margin:6px 0 4px;text-wrap:balance}
+.host{margin:0;color:var(--soft)}
+.host b{color:var(--ink)}
+svg.table{width:min(340px,80%);height:auto;margin:18px auto 6px;display:block}
+.flame{transform-origin:170px 70px;animation:flick 1.6s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scaleY(1) rotate(-2deg)}to{transform:scaleY(.86) rotate(3deg)}}
+</style>
+<main class="card">
+  <p class="kick">You are cordially invited to</p>
+  <h1>The Great Davet</h1>
+  <p class="host">hosted by <b>Dr. Shad Sherzad</b></p>
+
+  <svg class="table" viewBox="0 0 340 170" aria-hidden="true">
+    <ellipse cx="170" cy="150" rx="160" ry="14" fill="#000" opacity=".12"/>
+    <!-- candle -->
+    <rect x="163" y="78" width="14" height="44" rx="3" fill="#f6e7cf" stroke="#d8c3a3"/>
+    <path class="flame" d="M170 50 C178 62 178 72 170 78 C162 72 162 62 170 50Z" fill="#e8a317"/>
+    <path class="flame" d="M170 60 C174 66 174 72 170 76 C166 72 166 66 170 60Z" fill="#fff3c4"/>
+    <!-- plate -->
+    <ellipse cx="170" cy="138" rx="78" ry="16" fill="#e9dccd"/>
+    <ellipse cx="170" cy="134" rx="78" ry="16" fill="#fff"/>
+    <ellipse cx="170" cy="134" rx="54" ry="10" fill="none" stroke="#e8a317" stroke-width="1.5"/>
+    <!-- fork -->
+    <g fill="#b9a27a"><rect x="66" y="96" width="4" height="46" rx="2"/><rect x="60" y="88" width="2.4" height="14" rx="1"/><rect x="64.8" y="88" width="2.4" height="14" rx="1"/><rect x="69.6" y="88" width="2.4" height="14" rx="1"/><rect x="74.4" y="88" width="2.4" height="14" rx="1" transform="translate(-2 0)"/><rect x="59" y="100" width="16" height="4" rx="2"/></g>
+    <!-- knife -->
+    <g fill="#b9a27a"><rect x="270" y="110" width="4" height="34" rx="2"/><path d="M270 112 V84 C280 90 280 104 274 112Z"/></g>
+  </svg>
+</main>
+
+<style>
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,16px);margin:14px 0 6px}
+.unit{border:1px solid var(--line);border-radius:14px;padding:clamp(10px,2vw,18px) 4px}
+.num{display:block;font-size:clamp(34px,9vw,64px);line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.lbl{font-size:14px;color:var(--soft)}
+.done{font-family:"DM Serif Display",serif;font-size:clamp(30px,6vw,44px);margin:18px 0;color:var(--acc)}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:20px 0 0;padding-top:18px;border-top:1px dashed var(--line);color:var(--soft);font-size:15px}
+.meta b{color:var(--ink);white-space:nowrap}
+.quip{margin:16px 0 0;font-size:15px;color:var(--soft);min-height:1.5em}
+</style>
+<script>
+{
+  const card=document.querySelector('.card');
+  card.insertAdjacentHTML('beforeend',`
+    <div class="count" id="count" role="timer" aria-live="off">
+      <div class="unit"><span class="num" id="d">–</span><span class="lbl">days</span></div>
+      <div class="unit"><span class="num" id="h">–</span><span class="lbl">hours</span></div>
+      <div class="unit"><span class="num" id="m">–</span><span class="lbl">minutes</span></div>
+      <div class="unit"><span class="num" id="s">–</span><span class="lbl">seconds</span></div>
+    </div>
+    <p class="done" id="done" hidden>It's Davet time. Go eat!</p>
+    <div class="meta">
+      <span>Date <b>Monday, 18 January 2027</b></span>
+      <span>Time <b>7:00 PM</b></span>
+      <span>Place <b>Tishk International University</b>&nbsp;<b>Sulaimaniyah Campus</b></span>
+    </div>
+    <p class="quip" id="quip"></p>`);
+
+  // 18 Jan 2027, 19:00 Sulaimaniyah time (UTC+3, no daylight saving)
+  const target=Date.UTC(2027,0,18,16,0,0);
+  const quips=[
+    "Skip lunch that day. Trust the process.",
+    "Dr. Shad has been warned about our appetites.",
+    "Stretchy trousers recommended.",
+    "Diet starts on the 19th.",
+    "Arriving hungry is a sign of respect.",
+    "Practise saying 'just one more plate'."
+  ];
+  const el=id=>document.getElementById(id);
+  const pad=n=>String(n).padStart(2,'0');
+  let qi=Math.floor(Math.random()*quips.length);
+  el('quip').textContent=quips[qi];
+  setInterval(()=>{qi=(qi+1)%quips.length;el('quip').textContent=quips[qi]},7000);
+
+  const tick=()=>{
+    let t=Math.max(0,Math.floor((target-Date.now())/1000));
+    if(t===0){el('count').hidden=true;el('done').hidden=false;el('quip').textContent="";clearInterval(timer);return}
+    const d=Math.floor(t/86400);t%=86400;
+    el('d').textContent=d;
+    el('h').textContent=pad(Math.floor(t/3600));t%=3600;
+    el('m').textContent=pad(Math.floor(t/60));
+    el('s').textContent=pad(t%60);
+  };
+  const timer=setInterval(tick,1000);tick();
+}
+</script>
+</body>
+</html>
